@@ -7,8 +7,9 @@ A tiny, zero-latency Linux `evdev` → `uinput` hardware keyboard debouncer writ
 1. Exclusively grabs your target physical keyboard (`EVIOCGRAB`) after waiting for any held keys to release so no key is ever left stuck.
 2. Clones its capabilities to a virtual `uinput` keyboard (`keydebounce: <original name>`).
 3. Forwards normal keypresses **immediately with zero added delay**.
-4. Measures the release-to-press gap (`t_down - last_up`) per key using `CLOCK_MONOTONIC`. If the same key fires a second key-down faster than its debounce window (default **55 ms**), the phantom bounce — along with any bounce auto-repeat and matching release — is dropped before the compositor or any app sees it.
+4. Measures the release-to-press gap (`t_down - last_up`) per key using `CLOCK_MONOTONIC`. If the same key fires a second key-down faster than its debounce window (default **65 ms**), the phantom bounce — along with any bounce auto-repeat and matching release — is dropped before the compositor or any app sees it.
 5. Modifiers (`Shift`, `Ctrl`, `Alt`, `Super`/`Meta`, `CapsLock`, `Fn`) default to `0 ms` so chords and capitalization are never dropped.
+6. Installs a `libinput` quirk (`/etc/libinput/local-overrides.quirks`) and `udev` rule (`/etc/udev/rules.d/99-keydebounce.rules`) tagging `keydebounce:*` as an **internal** keyboard so laptop touchpad Disable-While-Typing (palm rejection) keeps working seamlessly.
 
 ## Build & test
 

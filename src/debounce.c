@@ -149,9 +149,27 @@ DebounceAction debounce_process_key(DebounceState *st, unsigned int code, int va
 
     if (value == 1) {
         const int threshold_ms = debounce_effective_ms(&st->config, code);
-        if (threshold_ms > 0 && !st->emitted_down[code] && st->last_up_us[code] > 0) {
-            const int64_t gap_us = now_us - st->last_up_us[code];
-            if (gap_us >= 0 && gap_us < (int64_t)threshold_ms * 1000LL) {
+        if (threshold_ms > 0 && !st->emitted_down[code]) {
+            const int64_t threshold_us = (int64_t)threshold_ms * 1000LL;
+            const int64_t chatter_chain_us = (threshold_ms < 40 ? threshold_ms : 40) * 1000LL;
+            bool is_bounce = false;
+            int64_t gap_us = 0;
+
+            if (st->last_up_us[code] > 0) {
+                const int64_t real_gap = now_us - st->last_up_us[code];
+                if (real_gap >= 0 && real_gap < threshold_us) {
+                    is_bounce = true;
+                    gap_us = real_gap;
+                }
+            }
+            if (!is_bounce && st->last_bounce_up_us[code] > 0) {
+                const int64_t bounce_gap = now_us - st->last_bounce_up_us[code];
+                if (bounce_gap >= 0 && bounce_gap < chatter_chain_us) {
+                    is_bounce = true;
+                    gap_us = bounce_gap;
+                }
+            }
+            if (is_bounce) {
                 st->suppressed[code] = true;
                 st->dropped_bounces += 1;
                 if (gap_ms_out)
@@ -172,13 +190,15 @@ DebounceAction debounce_process_key(DebounceState *st, unsigned int code, int va
     }
 
     if (value == 0) {
-        // Update last_up_us even on suppressed bounce releases so multi-bounce chains
-        // on the same switch remain filtered while real taps stay responsive.
-        st->last_up_us[code] = now_us;
         if (st->suppressed[code]) {
+            // Track trailing bounce release separately so multi-bounce chains stay
+            // filtered without extending the debounce window into a real next tap.
+            st->last_bounce_up_us[code] = now_us;
             st->suppressed[code] = false;
             return DEBOUNCE_DROP_SUPPRESSED_UP;
         }
+        st->last_up_us[code] = now_us;
+        st->last_bounce_up_us[code] = 0;
         st->emitted_down[code] = false;
         return DEBOUNCE_FORWARD;
     }

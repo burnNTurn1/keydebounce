@@ -53,17 +53,17 @@ static void test_butterfly_bounce_and_multi_chatter(void) {
     CHECK(debounce_process_key(&st, KEY_S, 2, 162000, NULL) == DEBOUNCE_DROP_SUPPRESSED_REPEAT);
     CHECK(debounce_process_key(&st, KEY_S, 0, 168000, NULL) == DEBOUNCE_DROP_SUPPRESSED_UP);
 
-    // Second chatter bounce 22ms after the suppressed release -> also suppressed.
+    // Second chatter bounce 22ms after the suppressed release (50ms after real release) -> suppressed.
     CHECK(debounce_process_key(&st, KEY_S, 1, 190000, &gap) == DEBOUNCE_DROP_BOUNCE);
-    CHECK(gap > 21.9 && gap < 22.1);
+    CHECK(gap > 49.9 && gap < 50.1);
     CHECK(debounce_process_key(&st, KEY_S, 0, 196000, NULL) == DEBOUNCE_DROP_SUPPRESSED_UP);
     CHECK(st.dropped_bounces == 2);
     CHECK(!st.emitted_down[KEY_S]);
 
-    // Real next press 120ms later passes cleanly.
-    CHECK(debounce_process_key(&st, KEY_S, 1, 316000, NULL) == DEBOUNCE_FORWARD);
+    // Intentional next press 100ms after real release (44ms after trailing bounce) passes cleanly.
+    CHECK(debounce_process_key(&st, KEY_S, 1, 240000, NULL) == DEBOUNCE_FORWARD);
     CHECK(st.emitted_down[KEY_S]);
-    CHECK(debounce_process_key(&st, KEY_S, 0, 356000, NULL) == DEBOUNCE_FORWARD);
+    CHECK(debounce_process_key(&st, KEY_S, 0, 280000, NULL) == DEBOUNCE_FORWARD);
     CHECK(!st.emitted_down[KEY_S]);
 }
 

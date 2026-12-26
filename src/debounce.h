@@ -7,7 +7,7 @@
 #include <stdint.h>
 
 #define KEYDEBOUNCE_MAX_KEY KEY_MAX
-#define KEYDEBOUNCE_DEFAULT_MS 55
+#define KEYDEBOUNCE_DEFAULT_MS 65
 #define KEYDEBOUNCE_MATCH_MAX 256
 
 typedef enum {
@@ -31,6 +31,7 @@ typedef struct {
     bool suppressed[KEYDEBOUNCE_MAX_KEY + 1];
     bool emitted_down[KEYDEBOUNCE_MAX_KEY + 1];
     int64_t last_up_us[KEYDEBOUNCE_MAX_KEY + 1];
+    int64_t last_bounce_up_us[KEYDEBOUNCE_MAX_KEY + 1];
     int64_t last_down_us[KEYDEBOUNCE_MAX_KEY + 1];
     uint64_t total_events;
     uint64_t dropped_bounces;

@@ -1,0 +1,6 @@
+# Mark keydebounce's virtual uinput keyboard as internal so libinput keeps
+# Disable-While-Typing (palm rejection) enabled on laptop touchpads.
+[keydebounce virtual keyboard]
+MatchUdevType=keyboard
+MatchName=keydebounce:*
+AttrKeyboardIntegration=internal

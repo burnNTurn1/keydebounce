@@ -1,0 +1,2 @@
+# Tag keydebounce's virtual uinput keyboard as internal for libinput DWT palm rejection.
+ACTION=="add|change", SUBSYSTEM=="input", ATTRS{name}=="keydebounce:*", ENV{ID_INTEGRATION}="internal"
